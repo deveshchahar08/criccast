@@ -6,7 +6,6 @@ import { checkAdminToken } from '@/lib/adminAuth';
 import { dbConnect, hasDb } from '@/lib/db';
 import Match from '@/models/Match';
 import Series from '@/models/Series';
-import { bustSiteCache } from '@/lib/bustCache';
 
 export async function DELETE(request) {
   const auth = checkAdminToken(request);
@@ -24,7 +23,9 @@ export async function DELETE(request) {
     _id: { $nin: usedSeries },
     createdAt: { $lt: dayAgo },
   });
-  bustSiteCache();
+  // No cache bust: only unverified records were deleted — none of them
+  // has a public page; list pages refresh on their ISR timers.
+  // (CPU pass, Nov 2026.)
   return NextResponse.json({
     deleted: result.deletedCount || 0,
     prunedSeries: pruned.deletedCount || 0,

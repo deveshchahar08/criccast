@@ -6,7 +6,21 @@ import { formatDayTimeIST, timeAgo } from "@/lib/format";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import Countdown from "@/components/Countdown";
 
-export const revalidate = 60;
+export const revalidate = 3600; // 1h (was 60s — CPU pass, Nov 2026; verify/edit busts this page directly)
+
+// On-demand ISR registration (audit pass, Dec 2026): in Next 16 a
+// dynamic segment WITHOUT generateStaticParams is not registered
+// for ISR at all — the build's prerender manifest had no entry for
+// this route, so every match-page view was a full DB-backed render
+// despite the revalidate above (proven locally: response header
+// "private, no-cache, no-store"). Returning [] keeps every page
+// generated on first request and cached for the revalidate window —
+// the behaviour this route was always designed for (the verify route
+// busts the page precisely because even a pre-verification 404 is
+// cached; see lib/bustCache.js).
+export async function generateStaticParams() {
+  return [];
+}
 
 // SEO: one page per match — this is the Google-traffic play.
 // Title trial (from 4 Nov 2026, one week, then judged on GSC CTR/position):

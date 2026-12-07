@@ -1,4 +1,6 @@
-// HOME — server component, revalidated every 120s.
+// HOME — server component, revalidated every 30 min (1800s; was 120s
+// until the Nov 2026 CPU pass — list pages no longer bust on writes,
+// they ride this timer).
 // Responsive: phone = single column (Pic 2 scroll design), tablet = 2-col,
 // desktop = hero + navbar + 2/3-col grids (Hy's approved Stitch design).
 import { getHomeMatches, getAllSeries, getHomeNote, splitFeatured } from "@/lib/queries";
@@ -13,7 +15,7 @@ import CompactMatchRow from "@/components/CompactMatchRow";
 import NewsRow, { NewsCard, NewsFeatured, NewsRail } from "@/components/NewsRow";
 import HeroSearch from "@/components/HeroSearch";
 
-export const revalidate = 120;
+export const revalidate = 1800;
 
 export const metadata = {
   title: "CricCast — Where to Watch Cricket Matches on TV & OTT in India",

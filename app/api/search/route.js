@@ -12,7 +12,7 @@ export async function GET(request) {
     return NextResponse.json({ matches: [], series: [], news: [] });
   }
   const { matches, series, news } = await searchSite(q);
-  return NextResponse.json({
+  const res = NextResponse.json({
     matches: matches.map((m) => ({
       id: m.id,
       title: (m.teams || []).join(' vs '),
@@ -32,4 +32,14 @@ export async function GET(request) {
       sub: p.tag || '',
     })),
   });
+  // Edge cache (audit pass, Dec 2026): the header overlay calls this
+  // on every debounced keystroke from every visitor, and each call
+  // runs three data fetches. Identical queries are extremely common
+  // ("india", team names) — a 60s shared cache per query URL (+ 5 min
+  // stale-while-revalidate) absorbs nearly all of that.
+  res.headers.set(
+    'Cache-Control',
+    'public, s-maxage=60, stale-while-revalidate=300'
+  );
+  return res;
 }

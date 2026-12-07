@@ -18,7 +18,6 @@ import { NextResponse } from 'next/server';
 import { checkAdminToken } from '@/lib/adminAuth';
 import { dbConnect, hasDb } from '@/lib/db';
 import AppStat from '@/models/AppStat';
-import { bustSiteCache } from '@/lib/bustCache';
 
 // "YYYY-MM-DD" for today in Asia/Kolkata, whatever the server's own
 // timezone is — the owner's day, so "today" on the card is his day.
@@ -84,7 +83,9 @@ export async function POST(request) {
   const prefix = type === 'install' ? 'install' : 'first';
   await bump(`${prefix}:total`);
   await bump(`${prefix}:${kolkataDay()}`);
-  bustSiteCache();
+  // No cache bust: these counters surface only on the admin stat
+  // card, which is not ISR-cached. Every install used to bust 5 heavy
+  // list pages — pure waste. (CPU pass, Nov 2026.)
   return new NextResponse(null, { status: 204 });
 }
 

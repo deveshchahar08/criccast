@@ -7,7 +7,6 @@ import { checkAdminToken } from '@/lib/adminAuth';
 import { dbConnect, hasDb } from '@/lib/db';
 import NewsPost from '@/models/NewsPost';
 import { pickNewsFields, slugify } from '@/lib/newsAdmin';
-import { bustSiteCache } from '@/lib/bustCache';
 
 export async function PUT(request, { params }) {
   const auth = checkAdminToken(request);
@@ -29,7 +28,9 @@ export async function PUT(request, { params }) {
     return NextResponse.json({ error: 'Status must be draft or live.' }, { status: 400 });
   const doc = await NewsPost.findByIdAndUpdate(id, fields, { new: true }).lean();
   if (!doc) return NextResponse.json({ error: 'Post not found.' }, { status: 404 });
-  bustSiteCache();
+  // No cache bust: the post page (/news/<slug>) is force-dynamic, so
+  // a publish/edit shows at once; the news lists refresh on their
+  // ISR timers. (CPU pass, Nov 2026.)
   return NextResponse.json({ post: { ...doc, id: String(doc._id) } });
 }
 
@@ -42,6 +43,7 @@ export async function DELETE(request, { params }) {
   await dbConnect();
   const doc = await NewsPost.findByIdAndDelete(id).lean();
   if (!doc) return NextResponse.json({ error: 'Post not found.' }, { status: 404 });
-  bustSiteCache();
+  // No cache bust: the post page is force-dynamic (gone at once);
+  // the lists drop it on their ISR timers. (CPU pass, Nov 2026.)
   return NextResponse.json({ ok: true });
 }

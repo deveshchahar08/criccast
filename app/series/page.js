@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { getAllSeries } from "@/lib/queries";
 
-export const revalidate = 120;
+export const revalidate = 1800; // 30 min (was 120s — CPU pass, Nov 2026)
 export const metadata = { title: "Cricket Series & Broadcast Rights — CricCast" };
 
 export default async function SeriesPage() {

@@ -7,7 +7,13 @@ import { getHomeMatches } from "@/lib/queries";
 import Link from "next/link";
 import MatchCard from "@/components/MatchCard";
 
-export const revalidate = 60;
+// 5 min (was 60s — audit pass, Dec 2026): this page shows broadcast
+// info, not scores, and its data changes only on sync/verify — the
+// same data the home page already serves on a 30-min timer. 60s made
+// /live the most-regenerated public page on the site for no visible
+// benefit; a match's LIVE tag can now linger up to ~5 min past a
+// status change, the accepted trade-off (one-line revert if unwanted).
+export const revalidate = 300;
 
 export const metadata = {
   title: "Live Cricket Matches — Where to Watch on TV & OTT in India | CricCast",

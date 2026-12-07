@@ -7,7 +7,7 @@
 // page and a Sources list — both are part of the format, not extras.
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLiveNewsPost, getLiveNewsPosts } from "@/lib/news";
+import { getLiveNewsPost, getLiveNewsCards } from "@/lib/news";
 import { timeAgo } from "@/lib/format";
 import { NewsRail, ViewsCount } from "@/components/NewsRow";
 import NewsPhoto from "@/components/NewsPhoto";
@@ -42,7 +42,12 @@ export default async function NewsPostPage({ params }) {
   // area scrolls (shared NewsRail), so there is no item cap. If this is
   // the only post in the data, the rail shows its own row instead of
   // sitting empty.
-  const railOthers = (await getLiveNewsPosts()).filter((p) => p.slug !== post.slug);
+  // Card projection (audit pass, Dec 2026): the rail renders only
+  // card fields (NewsRow reads slug/title/dek/dekExtra/tag/category/
+  // publishedAt/views/image), so it uses getLiveNewsCards — this page
+  // is force-dynamic and the full-posts fetch used to haul every live
+  // post's body + sources out of the DB on every single article view.
+  const railOthers = (await getLiveNewsCards()).filter((p) => p.slug !== post.slug);
   const railPosts = railOthers.length > 0 ? railOthers : [post];
 
   return (

@@ -18,11 +18,11 @@ import { NewsSpotlight, NewsRailItem } from "@/components/NewsRow";
 import NewsListRows from "@/components/NewsListRows";
 import { timeAgo } from "@/lib/format";
 
-// Cached for 120s (speed pass, Nov 2026): the News Desk's Make Live /
-// Delete still shows here at once, because every content mutation
-// busts this page's cache via lib/bustCache.js — freshness no longer
-// needs a per-request database render.
-export const revalidate = 120;
+// Cached for 30 min (CPU pass, Nov 2026; was 120s): content
+// mutations no longer bust this page — a Make Live / Delete shows
+// here within the timer. The post's own page (/news/<slug>) is
+// force-dynamic, so the story itself is live the moment it lands.
+export const revalidate = 1800;
 
 export const metadata = {
   title: "Cricket News — Squad Updates, Team News & Tour Updates | CricCast",

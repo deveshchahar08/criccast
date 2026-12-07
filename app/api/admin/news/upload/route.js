@@ -7,7 +7,6 @@
 import { NextResponse } from 'next/server';
 import { checkAdminToken } from '@/lib/adminAuth';
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, photoStorageReady, storeNewsPhoto } from '@/lib/photoStore';
-import { bustSiteCache } from '@/lib/bustCache';
 
 export async function POST(request) {
   const auth = checkAdminToken(request);
@@ -43,7 +42,9 @@ export async function POST(request) {
     );
   try {
     const { url, pathname } = await storeNewsPhoto(file, file.name, file.type);
-    bustSiteCache();
+    // No cache bust: this route never touches a post (see header) —
+    // the bust that used to sit here regenerated 5 list pages for a
+    // bare file upload. (CPU pass, Nov 2026.)
     return NextResponse.json({ ok: true, url, pathname });
   } catch {
     return NextResponse.json(

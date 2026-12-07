@@ -5,7 +5,6 @@ import { dbConnect, hasDb } from '@/lib/db';
 import Series from '@/models/Series';
 import Match from '@/models/Match';
 import SyncMeta from '@/models/SyncMeta';
-import { bustSiteCache } from '@/lib/bustCache';
 
 function noDb() {
   return NextResponse.json(
@@ -109,6 +108,8 @@ export async function POST(request) {
       { $pull: { data: name } }
     );
   }
-  bustSiteCache();
+  // No cache bust: a brand-new series has no verified matches, so it
+  // has no public page yet — it appears once a match is verified, on
+  // the list pages' ISR timers. (CPU pass, Nov 2026.)
   return NextResponse.json({ series: created }, { status: 201 });
 }

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { getLiveNewsPosts } from "@/lib/news";
 import NewsListRows from "@/components/NewsListRows";
 
-export const revalidate = 120;
+export const revalidate = 1800; // 30 min (was 120s — CPU pass, Nov 2026)
 
 export const metadata = {
   title: "All Cricket News | CricCast",

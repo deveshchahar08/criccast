@@ -9,7 +9,18 @@ import { getSeriesBySlug, splitFeatured } from "@/lib/queries";
 import MatchCard from "@/components/MatchCard";
 import CompactMatchRow from "@/components/CompactMatchRow";
 
-export const revalidate = 300;
+export const revalidate = 1800; // 30 min (was 300s — CPU pass, Nov 2026; series edits bust this page directly)
+
+// On-demand ISR registration (audit pass, Dec 2026): same fix as
+// app/match/[id]/page.js — without generateStaticParams, Next 16
+// never registered this route for ISR (empty dynamicRoutes in the
+// prerender manifest; every series-page view re-rendered against the
+// DB). [] = generate on first request, then serve the cached page
+// for the revalidate window; series edits/verify-all bust it via
+// lib/bustCache.js as designed.
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params; // Next.js 16: params is a Promise

@@ -5,7 +5,8 @@ import { dbConnect, hasDb } from '@/lib/db';
 import Series from '@/models/Series';
 import Match from '@/models/Match';
 import SyncMeta from '@/models/SyncMeta';
-import { bustSiteCache } from '@/lib/bustCache';
+import { bustSeriesPage } from '@/lib/bustCache';
+import { seriesSlug } from '@/lib/queries';
 
 export async function PUT(request, { params }) {
   const auth = checkAdminToken(request);
@@ -45,7 +46,10 @@ export async function PUT(request, { params }) {
       { $set: { verifiedAt: new Date() } }
     );
   }
-  bustSiteCache();
+  // Bust only this series' own page. Its matches' pages pick up a
+  // broadcast change on their ISR timers — busting every match page
+  // of a big series was part of the CPU storm. (CPU pass, Nov 2026.)
+  bustSeriesPage(seriesSlug(updated.name));
   return NextResponse.json({ series: updated });
 }
 
@@ -74,6 +78,6 @@ export async function DELETE(request, { params }) {
       { upsert: true }
     );
   }
-  bustSiteCache();
+  bustSeriesPage(seriesSlug(deleted.name));
   return NextResponse.json({ ok: true });
 }

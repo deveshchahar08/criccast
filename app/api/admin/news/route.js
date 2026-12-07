@@ -7,7 +7,6 @@ import { checkAdminToken } from '@/lib/adminAuth';
 import { dbConnect, hasDb } from '@/lib/db';
 import NewsPost from '@/models/NewsPost';
 import { pickNewsFields, slugify } from '@/lib/newsAdmin';
-import { bustSiteCache } from '@/lib/bustCache';
 
 export async function GET(request) {
   const auth = checkAdminToken(request);
@@ -47,6 +46,7 @@ export async function POST(request) {
     status: fields.status === 'live' ? 'live' : 'draft',
     publishedAt: fields.publishedAt || new Date(),
   });
-  bustSiteCache();
+  // No cache bust: post pages are force-dynamic and the lists
+  // refresh on their ISR timers. (CPU pass, Nov 2026.)
   return NextResponse.json({ post: { ...doc.toObject(), id: String(doc._id) } }, { status: 201 });
 }

@@ -5,7 +5,6 @@ import { NextResponse } from 'next/server';
 import { checkAdminToken } from '@/lib/adminAuth';
 import { dbConnect, hasDb } from '@/lib/db';
 import Match from '@/models/Match';
-import { bustSiteCache } from '@/lib/bustCache';
 
 export async function POST(request) {
   const auth = checkAdminToken(request);
@@ -21,6 +20,7 @@ export async function POST(request) {
     },
     { $set: { dismissedNewAt: new Date() } }
   );
-  bustSiteCache();
+  // No cache bust: dismissedNewAt is an admin-only flag — nothing on
+  // the public site changes. (CPU pass, Nov 2026.)
   return NextResponse.json({ ok: true, dismissed: res.modifiedCount || 0 });
 }

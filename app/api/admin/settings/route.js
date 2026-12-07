@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server';
 import { checkAdminToken } from '@/lib/adminAuth';
 import { dbConnect, hasDb } from '@/lib/db';
 import SyncMeta from '@/models/SyncMeta';
-import { bustSiteCache } from '@/lib/bustCache';
+import { bustHomePage } from '@/lib/bustCache';
 
 const NOTE_KEY = 'homeNote';
 const MAX_LEN = 300;
@@ -38,6 +38,8 @@ export async function PUT(request) {
     { $set: { data: { text }, updatedAt: new Date() } },
     { upsert: true }
   );
-  bustSiteCache();
+  // The note strip lives only on the home page — bust / alone, not
+  // every list page. (CPU pass, Nov 2026.)
+  bustHomePage();
   return NextResponse.json({ ok: true, homeNote: text });
 }

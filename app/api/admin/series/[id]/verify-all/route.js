@@ -6,7 +6,8 @@ import { checkAdminToken } from '@/lib/adminAuth';
 import { dbConnect, hasDb } from '@/lib/db';
 import Series from '@/models/Series';
 import Match from '@/models/Match';
-import { bustSiteCache } from '@/lib/bustCache';
+import { bustSeriesPage } from '@/lib/bustCache';
+import { seriesSlug } from '@/lib/queries';
 
 export async function POST(request, { params }) {
   const auth = checkAdminToken(request);
@@ -25,6 +26,9 @@ export async function POST(request, { params }) {
     },
     { $set: { verifiedAt: new Date() } }
   );
-  bustSiteCache();
+  // Bust only the series' own page — the matches' own pages generate
+  // on first request now that they are verified, and list pages
+  // refresh on their ISR timers. (CPU pass, Nov 2026.)
+  bustSeriesPage(seriesSlug(series.name));
   return NextResponse.json({ ok: true, verified: res.modifiedCount || 0 });
 }

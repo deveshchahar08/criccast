@@ -4,7 +4,6 @@
 // Same sync core as the admin "Sync Now" button (lib/runSync.js).
 import { NextResponse } from "next/server";
 import { runSync } from "@/lib/runSync";
-import { bustSiteCache } from "@/lib/bustCache";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +15,9 @@ export async function GET(request) {
   }
   try {
     const data = await runSync();
-    bustSiteCache();
+    // No cache bust after sync: pages refresh on their ISR timers.
+    // Busting 5 heavy list pages after every sync was a major share
+    // of the CPU burn that got the site paused. (CPU pass, Nov 2026.)
     return NextResponse.json(data);
   } catch (e) {
     return NextResponse.json(

@@ -9,7 +9,6 @@ import { checkAdminToken } from '@/lib/adminAuth';
 import { dbConnect, hasDb } from '@/lib/db';
 import NewsPost from '@/models/NewsPost';
 import { newsSeedPosts } from '@/lib/newsSeed';
-import { bustSiteCache } from '@/lib/bustCache';
 
 export async function POST(request) {
   const auth = checkAdminToken(request);
@@ -29,6 +28,7 @@ export async function POST(request) {
     publishedAt: new Date(p.publishedAt),
   }));
   await NewsPost.insertMany(docs);
-  bustSiteCache();
+  // No cache bust: one-time seed on an empty collection; the lists
+  // pick the posts up on their ISR timers. (CPU pass, Nov 2026.)
   return NextResponse.json({ ok: true, seeded: docs.length });
 }
